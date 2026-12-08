@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La balanza de las ecuaciones | MBM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700&family=Outfit:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--tinta:#011230;--suave:#46546f;--hoja:#f2f7fb;--linea:#d6e4ef;--acento:#0891b2;--claro:#2ec4d6;--ok:#0f7a52;--okbg:#dff5ea;--mal:#a83434;--malbg:#fbe6e6}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Outfit",system-ui,sans-serif;font-size:1.05rem;line-height:1.55;color:var(--tinta);background:var(--hoja)}
+h1,h2{font-family:"Fraunces",Georgia,serif;margin:0;line-height:1.15}
+h1{font-size:clamp(1.8rem,4.5vw,2.6rem);font-weight:700}
+h2{font-size:1.45rem;font-weight:400;margin-bottom:.6rem}
+p{margin:0 0 .7rem}
+.barra{background:var(--tinta);color:#fff}
+.barra div{max-width:60rem;margin:0 auto;padding:.4rem 1.2rem;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.barra img{height:3rem;width:auto;display:block}
+.barra a{color:#cfe9f1;font-size:.95rem}
+main{max-width:60rem;margin:0 auto;padding:1.8rem 1.2rem 3rem}
+.bajada{color:var(--suave);max-width:60ch;margin-top:.5rem}
+.panel{background:#fff;border:1px solid var(--linea);border-radius:.6rem;padding:1.2rem;margin-top:1.4rem}
+button{font:inherit;font-weight:600;border:0;border-radius:.4rem;padding:.6rem 1rem;background:var(--tinta);color:#fff;cursor:pointer}
+button:hover{background:#0b2a55}
+button.sec{background:#fff;color:var(--tinta);border:1.5px solid var(--tinta)}
+button.sec:hover{background:var(--hoja)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--claro);outline-offset:2px}
+.mat{font-family:"STIX Two Text","Cambria Math","Times New Roman",serif;font-size:1.3rem}
+.mat i{font-style:italic}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .15em;line-height:1.15}
+.frac span:first-child{border-bottom:1.5px solid currentColor;padding:0 .3em .05em}
+.frac span:last-child{padding:.05em .3em 0}
+.aviso{margin-top:.8rem;padding:.6rem .8rem;border-radius:.4rem;min-height:2.6rem}
+.aviso.ok{background:var(--okbg);color:var(--ok)}
+.aviso.mal{background:var(--malbg);color:var(--mal)}
+.aviso.info{background:var(--hoja);color:var(--suave)}
+.fila{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:.8rem}
+select,input[type=number],input[type=text]{font:inherit;padding:.5rem .6rem;border:1.5px solid #9fb3c8;border-radius:.4rem;background:#fff;color:var(--tinta)}
+input[type=range]{accent-color:var(--acento);width:100%}
+footer{text-align:center;color:var(--suave);font-size:.9rem;padding:0 1rem 2rem}
+
+svg{display:block;width:100%;height:auto;max-width:44rem;margin:0 auto}
+.niveles{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.niveles button[aria-pressed=true]{background:var(--acento)}
+.ecu{text-align:center;font-size:1.7rem;margin:.4rem 0 .2rem}
+.pasos{list-style:none;margin:.6rem 0 0;padding:0}
+.pasos li{padding:.45rem 0;border-top:1px solid var(--linea);display:flex;flex-wrap:wrap;gap:.8rem;align-items:center}
+.pasos li small{font-family:"Outfit",sans-serif;color:var(--suave);font-size:.92rem}
+</style>
+</head>
+<body>
+<header class="barra"><div><img src="../../logo-mbm.png" alt="MBM, Consultora de IA"><a href="../../">Volver a MBM</a></div></header>
+<main>
+  <h1>La balanza de las ecuaciones</h1>
+  <p class="bajada">Cada caja tiene adentro el mismo número, que no conocés. Sacá lo mismo de los dos platos hasta que quede una sola caja.</p>
+
+  <div class="niveles" role="group" aria-label="Tipo de ecuación">
+    <button data-nivel="1" aria-pressed="true">Una caja y pesas</button>
+    <button data-nivel="2" aria-pressed="false">Varias cajas</button>
+    <button data-nivel="3" aria-pressed="false">Varias cajas y pesas</button>
+  </div>
+
+  <div class="panel">
+    <p class="ecu mat" id="ecu" aria-live="polite"></p>
+    <svg id="balanza" viewBox="0 0 700 300" role="img" aria-label="Balanza con cajas y pesas"></svg>
+
+    <div class="fila">
+      <label for="n">Número:</label>
+      <select id="n"></select>
+      <button id="restar">Restar de los dos lados</button>
+      <button id="dividir">Dividir los dos lados</button>
+      <button id="nueva" class="sec">Otra ecuación</button>
+    </div>
+    <p class="aviso info" id="aviso" aria-live="polite">Elegí un número y qué hacer con él.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Lo que hiciste</h2>
+    <ol class="pasos" id="pasos"></ol>
+  </div>
+</main>
+<footer>MBM, Consultora de IA. App de ejemplo.</footer>
+
+<script>
+(function(){
+  var S={a:1,b:0,c:0,x:0,a0:1,b0:0,c0:0,nivel:1,listo:false};
+  var $=function(id){return document.getElementById(id)};
+  function al(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+  function lado(a,b){ // texto del lado izquierdo
+    var t='';
+    if(a>0) t+=(a>1?a:'')+'<i>x</i>';
+    if(b>0) t+=(t?' + ':'')+b;
+    return t||'0';
+  }
+  function ecuHTML(a,b,c){return lado(a,b)+' = '+c}
+  function frac(n,d){return '<span class="frac"><span>'+n+'</span><span>'+d+'</span></span>'}
+  function nueva(){
+    var n=S.nivel,x=al(2,6),a=1,b=0;
+    if(n==1){b=al(2,8)}
+    if(n==2){a=al(2,4)}
+    if(n==3){a=al(2,3);b=al(2,6)}
+    S.x=x;S.a=S.a0=a;S.b=S.b0=b;S.c=S.c0=a*x+b;S.listo=false;
+    $('pasos').innerHTML='';
+    paso(ecuHTML(a,b,S.c),'La ecuación de partida.');
+    aviso('info','Elegí un número y qué hacer con él.');
+    pintar();
+  }
+  function paso(h,txt){
+    var li=document.createElement('li');
+    li.innerHTML='<span class="mat">'+h+'</span><small>'+txt+'</small>';
+    $('pasos').appendChild(li);
+  }
+  function aviso(tipo,txt){var e=$('aviso');e.className='aviso '+tipo;e.innerHTML=txt}
+  function pesas(g,n,cx,yBase){ // dibuja n pesas en filas de 6, creciendo hacia arriba
+    var r=11,porFila=6,h='';
+    for(var i=0;i<n;i++){
+      var f=Math.floor(i/porFila),k=i%porFila,enFila=Math.min(porFila,n-f*porFila);
+      var x=cx-(enFila-1)*13+k*26,y=yBase-12-f*24;
+      h+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#f2b632" stroke="#011230" stroke-width="1.5"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-size="11" font-family="Outfit,sans-serif" fill="#011230">1</text>';
+    }
+    return h;
+  }
+  function cajas(n,cx,yBase){
+    var h='',w=38;
+    for(var i=0;i<n;i++){
+      var x=cx-(n*w+(n-1)*6)/2+i*(w+6);
+      h+='<rect x="'+x+'" y="'+(yBase-w)+'" width="'+w+'" height="'+w+'" rx="5" fill="#2ec4d6" stroke="#011230" stroke-width="1.5"/><text x="'+(x+w/2)+'" y="'+(yBase-w/2+7)+'" text-anchor="middle" font-size="22" font-style="italic" font-family="STIX Two Text,Times New Roman,serif" fill="#011230">x</text>';
+    }
+    return h;
+  }
+  function pintar(){
+    $('ecu').innerHTML=ecuHTML(S.a,S.b,S.c);
+    var yP=170,h='';
+    h+='<rect x="340" y="120" width="20" height="150" fill="#011230"/><rect x="270" y="268" width="160" height="14" rx="4" fill="#011230"/>';
+    h+='<rect x="110" y="112" width="480" height="10" rx="5" fill="#011230"/><circle cx="350" cy="117" r="11" fill="#0891b2" stroke="#011230" stroke-width="2"/>';
+    [[170],[530]].forEach(function(p){var cx=p[0];
+      h+='<line x1="'+cx+'" y1="120" x2="'+(cx-70)+'" y2="'+yP+'" stroke="#011230" stroke-width="2"/><line x1="'+cx+'" y1="120" x2="'+(cx+70)+'" y2="'+yP+'" stroke="#011230" stroke-width="2"/>';
+      h+='<rect x="'+(cx-95)+'" y="'+yP+'" width="190" height="9" rx="4" fill="#46546f"/>';
+    });
+    // plato izquierdo: cajas a la izquierda y pesas a la derecha; todo apoyado en el plato
+    var cxCaj=S.b>0?120:170, cxPes=S.a>0?225:170;
+    if(S.a>0) h+=cajas(S.a,cxCaj,yP);
+    if(S.b>0) h+=pesasChicas(S.b,cxPes,yP);
+    h+=pesasChicas(S.c,530,yP);
+    $('balanza').innerHTML=h;
+    $('balanza').setAttribute('aria-label','Plato izquierdo: '+S.a+' caja'+(S.a>1?'s':'')+(S.b?' y '+S.b+' pesas':'')+'. Plato derecho: '+S.c+' pesas.');
+    var sel=$('n'),v=sel.value;sel.innerHTML='';
+    for(var i=1;i<=9;i++){var o=document.createElement('option');o.value=i;o.textContent=i;sel.appendChild(o)}
+    if(v)sel.value=v;
+    $('restar').disabled=$('dividir').disabled=S.listo;
+  }
+  function pesasChicas(n,cx,yBase){ // filas de 7 pesas, hacia arriba
+    var r=9,porFila=7,h='';
+    for(var i=0;i<n;i++){
+      var f=Math.floor(i/porFila),k=i%porFila,enFila=Math.min(porFila,n-f*porFila);
+      var x=cx-(enFila-1)*10.5+k*21,y=yBase-10-f*20;
+      h+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#f2b632" stroke="#011230" stroke-width="1.3"/>';
+    }
+    return h;
+  }
+  function terminar(){
+    S.listo=true;
+    var a=S.a0,b=S.b0,c=S.c0,x=S.x,v;
+    if(a>1&&b>0) v=a+' · '+x+' + '+b+' = '+(a*x)+' + '+b+' = '+c;
+    else if(a>1) v=a+' · '+x+' = '+c;
+    else v=x+' + '+b+' = '+c;
+    paso(v,'Comprobación: reemplazás <i>x</i> por '+x+' en la ecuación de partida.');
+    aviso('ok','Listo: en cada caja hay '+x+'. Abajo está la comprobación.');
+    pintar();
+  }
+  function restar(){
+    var n=+$('n').value;
+    if(S.b==0){aviso('mal','En el plato izquierdo ya no quedan pesas sueltas para sacar. Probá dividir.');return}
+    if(n>S.b){aviso('mal','En el plato izquierdo hay solo '+S.b+' pesas sueltas. No podés sacar '+n+'.');return}
+    var a=S.a,b=S.b,c=S.c;
+    paso(lado(a,b)+' − '+n+' = '+c+' − '+n,'Restás '+n+' de los dos lados.');
+    S.b=b-n;S.c=c-n;
+    paso(ecuHTML(S.a,S.b,S.c),'Hacés las restas: '+b+' − '+n+' = '+S.b+' y '+c+' − '+n+' = '+S.c+'.');
+    if(S.a==1&&S.b==0){pintar();terminar();return}
+    aviso('info',S.b==0?'Ya no quedan pesas sueltas a la izquierda. ¿Cómo repartís lo de la derecha entre las cajas?':'La balanza sigue en equilibrio. Todavía quedan pesas sueltas a la izquierda.');
+    pintar();
+  }
+  function dividir(){
+    var n=+$('n').value;
+    if(n==1){aviso('mal','Dividir por 1 deja todo igual.');return}
+    if(S.b>0){aviso('mal','Primero sacá las pesas sueltas del plato izquierdo. Así, al dividir, quedan solo cajas.');return}
+    if(S.a%n!=0){aviso('mal','Hay '+S.a+' caja'+(S.a>1?'s':'')+'. No se pueden repartir en '+n+' grupos iguales.');return}
+    if(S.c%n!=0){aviso('mal','Las '+S.c+' pesas de la derecha no se reparten en '+n+' grupos iguales.');return}
+    var a=S.a,c=S.c;
+    paso(frac((a>1?a:'')+'<i>x</i>',n)+' = '+frac(c,n),'Dividís los dos lados por '+n+'.');
+    S.a=a/n;S.c=c/n;
+    paso(ecuHTML(S.a,0,S.c),'Hacés las divisiones: '+a+' dividido '+n+' es '+S.a+', y '+c+' dividido '+n+' es '+S.c+'.');
+    if(S.a==1){pintar();terminar();return}
+    aviso('info','Bien. Todavía hay más de una caja.');
+    pintar();
+  }
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    if(t.id=='restar')restar();
+    else if(t.id=='dividir')dividir();
+    else if(t.id=='nueva')nueva();
+    else if(t.dataset&&t.dataset.nivel){
+      S.nivel=+t.dataset.nivel;
+      document.querySelectorAll('[data-nivel]').forEach(function(b){b.setAttribute('aria-pressed',b===t?'true':'false')});
+      nueva();
+    }
+  });
+  window.__S=S;
+  nueva();
+})();
+</script>
+</body>
+</html>
