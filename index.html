@@ -34,8 +34,10 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #8ba7
 .caja{max-width:var(--ancho);margin:0 auto;padding:0 1.5rem}
 
 /* Encabezado */
-.barra{background:#0c1c3a;color:#f5efe3}
-.barra .caja{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-top:.9rem;padding-bottom:.9rem}
+.barra{background:#011230;color:#f5efe3}
+.logo{display:block;line-height:0}
+.logo img{height:3.4rem;width:auto;display:block}
+.barra .caja{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-top:.4rem;padding-bottom:.4rem}
 .marca{font-family:"Fraunces",Georgia,serif;font-weight:700;font-size:1.45rem;text-decoration:none;display:inline-flex;align-items:center}
 .marca::before{content:"";width:.6rem;height:.6rem;border-radius:50%;background:#c98b52;margin-right:.5rem}
 .marca span{font-family:"Outfit",sans-serif;font-weight:400;font-size:.95rem;color:#8ba7dd;margin-left:.6rem}
@@ -108,7 +110,7 @@ footer .caja{border-top:1px solid #2a3b60;padding-top:1.2rem}
 
 <header class="barra">
   <div class="caja">
-    <a class="marca" href="#inicio">MBM<span>Consultora de IA</span></a>
+    <a class="logo" href="#inicio"><img src="logo-mbm.png" alt="MBM, Consultora de IA" width="462" height="163"></a>
     <nav aria-label="Secciones">
       <a href="#que-hago">Qué hago</a>
       <a href="#como">Cómo empezamos</a>
